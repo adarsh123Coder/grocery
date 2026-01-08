@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | Grocer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f9f9f9; color: #1a1a1a; }
+        .monochrome-card { background: white; border: 1px solid #eee; border-radius: 16px; }
+    </style>
+</head>
+<body class="p-6">
+
+    <div class="max-w-xl mx-auto mt-10">
+        <!-- Logo/Header -->
+        <div class="flex items-center gap-3 mb-10 justify-center">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzbGMiOn7xZc6Qoknl7Cu1D5zsNGH5Wz77Pw&s" alt="Logo" class="h-8 w-8">
+            <h1 class="text-xl font-bold uppercase tracking-widest">Grocer Checkout</h1>
+        </div>
+
+        <!-- AUTH SCREEN (Sign Up) -->
+        <div id="authScreen" class="hidden animate-in fade-in duration-500">
+            <div class="monochrome-card p-8 shadow-sm">
+                <h2 class="text-2xl font-light mb-6">Create Account</h2>
+                <div class="space-y-4">
+                    <input type="text" id="regName" placeholder="Full Name" class="w-full p-4 bg-gray-50 rounded-xl outline-none border border-transparent focus:border-black transition-all">
+                    <input type="email" id="regEmail" placeholder="Email Address" class="w-full p-4 bg-gray-50 rounded-xl outline-none border border-transparent focus:border-black transition-all">
+                    <input type="password" id="regPass" placeholder="Password" class="w-full p-4 bg-gray-50 rounded-xl outline-none border border-transparent focus:border-black transition-all">
+                    <button id="signUpBtn" class="w-full bg-black text-white py-4 rounded-xl font-medium mt-4 hover:bg-zinc-800">Continue to Cart</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CART SCREEN -->
+        <div id="cartScreen" class="hidden animate-in fade-in duration-500">
+            <div class="monochrome-card p-6 mb-6">
+                <h2 class="text-lg font-medium mb-6 border-b pb-4">Order Summary</h2>
+                <div id="orderItems" class="space-y-4 mb-6">
+                    <!-- Items will appear here -->
+                </div>
+                <div class="flex justify-between items-center pt-4 border-t border-dashed">
+                    <span class="text-gray-500">Total Payable</span>
+                    <span id="finalTotal" class="text-2xl font-bold">₹0</span>
+                </div>
+            </div>
+
+            <!-- Simple Payment/Order Form -->
+            <div class="monochrome-card p-6">
+                <h3 class="font-medium mb-4">Delivery Details</h3>
+                <input type="tel" id="mobileNum" placeholder="Enter Mobile Number" class="w-full p-4 bg-gray-50 rounded-xl outline-none border border-transparent focus:border-black transition-all mb-4">
+                <p class="text-xs text-gray-400 mb-6">Order will be delivered to your registered address via Cash on Delivery.</p>
+                <button id="placeOrderBtn" class="w-full bg-black text-white py-4 rounded-xl font-medium hover:bg-zinc-800 active:scale-95 transition-all">
+                    Place Order (COD)
+                </button>
+                <button onclick="window.location.href='index.html'" class="w-full text-gray-400 mt-4 text-sm hover:text-black">Back to Shop</button>
+            </div>
+        </div>
+
+        <!-- Success Message -->
+        <div id="successScreen" class="hidden text-center py-20 animate-in zoom-in duration-500">
+            <div class="text-6xl mb-6">✅</div>
+            <h2 class="text-3xl font-light mb-2">Order Placed!</h2>
+            <p class="text-gray-400">Our team will call you shortly on your mobile.</p>
+            <button onclick="window.location.href='index.html'" class="mt-8 bg-black text-white px-8 py-3 rounded-full">Continue Shopping</button>
+        </div>
+    </div>
+
+    <script>
+        // Check Auth Status
+        let isLoggedIn = localStorage.getItem('s') === 'true';
+        let cart = JSON.parse(localStorage.getItem('grocer-cart')) || [];
+
+        const authScreen = document.getElementById('authScreen');
+        const cartScreen = document.getElementById('cartScreen');
+        const orderItems = document.getElementById('orderItems');
+        const finalTotal = document.getElementById('finalTotal');
+        const successScreen = document.getElementById('successScreen');
+
+        function start() {
+            if (!isLoggedIn) {
+                authScreen.classList.remove('hidden');
+            } else {
+                loadCart();
+            }
+        }
+
+        // Handle Signup
+        document.getElementById('signUpBtn').onclick = () => {
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            if(name && email) {
+                localStorage.setItem('s', 'true');
+                localStorage.setItem('user-name', name);
+                authScreen.classList.add('hidden');
+                loadCart();
+            } else {
+                alert("Please fill details");
+            }
+        };
+
+        // Load Cart Items
+        function loadCart() {
+            if (cart.length === 0) {
+                window.location.href = "index.html"; // Go back if cart empty
+                return;
+            }
+
+            cartScreen.classList.remove('hidden');
+            let total = 0;
+            orderItems.innerHTML = cart.map(item => {
+                total += (item.price * item.quantity);
+                return `
+                    <div class="flex justify-between text-sm">
+                        <span>${item.name} <span class="text-gray-400">x${item.quantity}</span></span>
+                        <span class="font-medium">₹${item.price * item.quantity}</span>
+                    </div>
+                `;
+            }).join('');
+            finalTotal.innerText = `₹${total}`;
+        }
+
+        // Place Order
+        document.getElementById('placeOrderBtn').onclick = () => {
+            const mobile = document.getElementById('mobileNum').value;
+            if(mobile.length >= 10) {
+                // Clear cart after order
+                localStorage.removeItem('grocer-cart');
+                cartScreen.classList.add('hidden');
+                successScreen.classList.remove('hidden');
+            } else {
+                alert("Enter a valid mobile number");
+            }
+        };
+
+        start();
+    </script>
+</body>
+</html>

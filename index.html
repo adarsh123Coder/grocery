@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up</title>
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+body {
+    background-color: #f5f5f5;
+    font-family: Arial, sans-serif;
+}
+.input-style {
+    border: 1.5px solid #e5e7eb;
+}
+.input-style:focus {
+    border-color: #000;
+    outline: none;
+}
+.error-msg {
+    display: none;
+    font-size: 11px;
+    color: #ef4444;
+}
+</style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center">
+
+<div class="bg-white p-8 rounded-xl w-full max-w-sm">
+
+<h1 class="text-xl font-bold mb-1">Create Account</h1>
+<p class="text-gray-400 text-sm mb-6">Sign up and go shop now fast.</p>
+
+<form onsubmit="signup(event)" class="space-y-4">
+    <input required placeholder="Name"
+        class="w-full p-3 bg-gray-50 rounded-lg input-style">
+
+    <input required type="email" placeholder="Email"
+        class="w-full p-3 bg-gray-50 rounded-lg input-style">
+
+    <input required type="password" id="pass" placeholder="Password"
+        class="w-full p-3 bg-gray-50 rounded-lg input-style">
+
+    <p id="err" class="error-msg">Password weak</p>
+
+    <button class="w-full bg-black text-white py-3 rounded-lg">
+        Sign Up
+    </button>
+</form>
+
+<p onclick="guest()" class="mt-5 text-center text-gray-400 cursor-pointer">
+    Continue as Guest →
+</p>
+
+</div>
+
+<script>
+// already logged in → direct redirect
+if (localStorage.getItem("login") === "true") {
+    window.location.href = "product.html";
+}
+
+function signup(e) {
+    e.preventDefault();
+    localStorage.setItem("login", "true");
+    window.location.href = "product.html";
+}
+
+function guest() {
+    localStorage.setItem("login", "guest");
+    window.location.href = "product.html";
+}
+</script>
+
+</body>
+</html>
